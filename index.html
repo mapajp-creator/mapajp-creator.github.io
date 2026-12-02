@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>100の目標 日めくりカレンダー</title>
+<style>
+:root{
+--bg:#f4edda;
+--bg-edge:#ece2c8;
+--paper:#fffdf6;
+--paper-line:#e7dfca;
+--ink:#55524a;
+--ink-strong:#2f2c25;
+--ink-soft:#8a8578;
+--navy:#22406b;
+--navy-dark:#1a3255;
+--red:#bf3b2e;
+--border:#ddd3b8;
+--field-border:#cfc5a6;
+--shadow:0 10px 28px rgba(90,76,40,.16), 0 2px 6px rgba(90,76,40,.10);
+--serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP","Noto Serif CJK JP","MS PMincho","Hiragino Mincho",serif;
+--sans:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Noto Sans JP",sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+font-family:var(--sans);
+background:linear-gradient(180deg,var(--bg) 0%,var(--bg-edge) 100%);
+background-attachment:fixed;
+color:var(--ink);
+-webkit-text-size-adjust:100%;
+}
+button,[role="button"],select,input,textarea{font-family:inherit;}
+button{min-height:44px;cursor:pointer;}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 110px;}
+
+/* ---------- title ---------- */
+.app-title{text-align:center;margin:6px 0 18px;}
+.app-title.t1{
+font-family:var(--serif);
+font-size:34px;font-weight:600;color:var(--ink-strong);
+letter-spacing:.06em;line-height:1.25;
+}
+.app-title.t2{
+font-size:15px;color:var(--ink-soft);letter-spacing:.34em;
+margin-top:2px;text-indent:.34em;
+}
+
+/* ---------- paper ---------- */
+.paper{
+background:var(--paper);
+border:1px solid var(--border);
+border-radius:6px;
+box-shadow:var(--shadow);
+overflow:hidden;
+margin-bottom:18px;
+}
+.holes{
+height:30px;
+background:linear-gradient(180deg,#f7f1de,#efe7cf);
+border-bottom:1px solid var(--paper-line);
+display:flex;align-items:center;justify-content:space-evenly;
+}
+.holes i{
+width:13px;height:13px;border-radius:50%;
+background:var(--bg);
+border:1px solid #d8cdae;
+box-shadow:inset 0 1px 3px rgba(90,76,40,.35);
+display:block;
+}
+.paper-body{padding:20px 20px 22px;min-width:0;}
+.paper h2,.card h2{font-size:17px;color:var(--ink-strong);margin:0 0 14px;font-weight:700;}
+.card{
+background:var(--paper);
+border:1px solid var(--border);
+border-radius:6px;
+box-shadow:var(--shadow);
+padding:18px;
+margin-bottom:18px;
+min-width:0;
+}
+
+/* ---------- daily sheet ---------- */
+.daynav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.daynav button{
+min-height:40px;padding:6px 14px;
+background:transparent;border:1px solid var(--field-border);
+border-radius:999px;color:var(--ink);font-size:14px;
+}
+.daynav button:disabled{opacity:.35;cursor:default;}
+.daynav.nav-label{font-size:13px;color:var(--ink-soft);}
+.date-row{display:flex;align-items:flex-end;gap:14px;justify-content:center;padding:4px 0 2px;}
+.date-num{
+font-family:var(--serif);
+font-size:96px;line-height:.95;font-weight:600;color:var(--ink-strong);
+}
+.date-side{padding-bottom:10px;text-align:left;}
+.date-month{font-family:var(--serif);font-size:20px;color:var(--ink-strong);}
+.date-week{font-size:19px;font-weight:700;margin-top:2px;}
+.date-week.sun{color:var(--red);}
+.date-week.sat{color:var(--navy);}
+.sheet-label{
+text-align:center;font-size:12px;color:var(--ink-soft);
+letter-spacing:.3em;text-indent:.3em;margin:14px 0 6px;
+}
+.sheet-goal{
+text-align:center;font-size:24px;font-weight:700;color:var(--ink-strong);
+line-height:1.45;word-break:break-word;
+}
+.divider{display:flex;align-items:center;gap:10px;margin:16px 4px 4px;}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--paper-line);}
+.divider span{color:var(--red);font-size:15px;line-height:1;}
+.sheet-step{
+text-align:center;font-size:19px;font-weight:600;color:var(--ink-strong);
+line-height:1.55;word-break:break-word;padding:0 4px;
+}
+.sheet-step.done-step{color:var(--ink-soft);}
+.done-check{color:var(--red);font-weight:700;margin-right:6px;}
+.finish-note{
+text-align:center;color:var(--red);font-weight:700;font-size:15px;margin-top:10px;
+}
+.sheet-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px;position:relative;}
+.btn-done{
+background:var(--navy);color:#fff;border:none;border-radius:8px;
+font-size:17px;font-weight:700;padding:13px;width:100%;
+}
+.btn-done:active{background:var(--navy-dark);}
+.btn-achieve{
+background:transparent;color:var(--navy);border:1px solid var(--navy);
+border-radius:8px;font-size:15px;font-weight:700;padding:11px;width:100%;
+}
+.sheet-msg{
+text-align:center;font-size:16px;color:var(--ink-strong);
+line-height:1.7;padding:14px 6px;
+}
+.sheet-msg .big{font-family:var(--serif);font-size:26px;display:block;margin-bottom:6px;}
+.stamp{
+position:absolute;top:64px;right:14px;
+border:3px solid var(--red);color:var(--red);
+border-radius:6px;padding:4px 12px;
+font-size:22px;font-weight:800;letter-spacing:.2em;
+transform:rotate(10deg);
+background:rgba(255,253,246,.75);
+pointer-events:none;
+}
+.celebrate{
+text-align:center;color:var(--red);font-weight:700;font-size:16px;margin-top:12px;
+}
+.burst-dot{
+position:absolute;width:9px;height:9px;border-radius:50%;
+pointer-events:none;z-index:5;
+animation:burst.65s ease-out forwards;
+}
+@keyframes burst{
+0%{transform:translate(0,0) scale(1);opacity:1;}
+100%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0;}
+}
+@media (prefers-reduced-motion: reduce){
+.burst-dot{animation:none;opacity:0;}
+}
+.sheet-wrap{position:relative;}
+
+/* ---------- forms ---------- */
+label.flabel{display:block;font-size:13px;color:var(--ink-soft);margin:14px 0 6px;}
+label.flabel:first-of-type{margin-top:0;}
+textarea,input[type="text"],input[type="date"]{
+width:100%;max-width:100%;min-width:0;
+border:1px solid var(--field-border);border-radius:8px;
+background:#fff;color:var(--ink-strong);
+font-size:16px;padding:11px 12px;
+}
+textarea{line-height:1.6;resize:vertical;}
+input[type="date"]{
+-webkit-appearance:none;appearance:none;
+display:block;height:48px;line-height:1.4;
+}
+input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;}
+input[type="date"]::-webkit-calendar-picker-indicator{margin-left:4px;}
+.field{min-width:0;}
+.note{font-size:13px;color:var(--ink-soft);line-height:1.6;margin:8px 0 0;}
+.btn-primary{
+background:var(--navy);color:#fff;border:none;border-radius:8px;
+font-size:16px;font-weight:700;padding:12px;width:100%;margin-top:14px;
+}
+.btn-ghost{
+background:transparent;color:var(--navy);border:1px solid var(--navy);
+border-radius:8px;font-size:14px;font-weight:700;padding:9px 14px;
+}
+.btn-quiet{
+background:transparent;color:var(--ink);border:1px solid var(--field-border);
+border-radius:8px;font-size:14px;padding:9px 14px;
+}
+.seg{display:flex;border:1px solid var(--field-border);border-radius:8px;overflow:hidden;margin-bottom:16px;}
+.seg button{
+flex:1;background:#fff;border:none;border-right:1px solid var(--paper-line);
+font-size:13px;color:var(--ink);padding:10px 4px;line-height:1.4;min-height:48px;
+}
+.seg button:last-child{border-right:none;}
+.seg button.on{background:var(--navy);color:#fff;font-weight:700;}
+.step-inputs{display:flex;flex-direction:column;gap:8px;}
+.add-row{margin-top:10px;}
+.count-line{font-size:13px;color:var(--ink-soft);text-align:right;margin-top:6px;}
+.example{
+border:1px dashed var(--field-border);border-radius:8px;
+padding:12px 14px;margin-top:16px;background:#fffdf6;
+}
+.example.ex-label{font-size:11px;color:var(--ink-soft);letter-spacing:.2em;}
+.example.ex-goal{font-weight:700;color:var(--ink-strong);margin-top:4px;}
+.example.ex-arrow{color:var(--red);text-align:center;font-size:13px;margin:4px 0;}
+.example.ex-step{color:var(--ink-strong);}
+
+/* ---------- list ---------- */
+.filter-row{display:flex;gap:8px;margin-bottom:14px;}
+.filter-row button{
+flex:1;border:1px solid var(--field-border);background:#fff;border-radius:999px;
+font-size:14px;color:var(--ink);padding:8px;min-height:40px;
+}
+.filter-row button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;}
+.goal-head{display:flex;align-items:flex-start;gap:10px;}
+.goal-title{font-size:18px;font-weight:700;color:var(--ink-strong);line-height:1.45;flex:1;word-break:break-word;}
+.badge-sample{
+font-size:11px;color:var(--ink-soft);border:1px solid var(--field-border);
+border-radius:4px;padding:2px 6px;white-space:nowrap;margin-top:3px;
+}
+.badge-done{
+font-size:11px;color:var(--red);border:1px solid var(--red);
+border-radius:4px;padding:2px 6px;white-space:nowrap;margin-top:3px;font-weight:700;
+}
+.progress-row{display:flex;align-items:center;gap:10px;margin:10px 0 4px;}
+.progress-bar{flex:1;height:6px;background:#eee5cb;border-radius:3px;overflow:hidden;}
+.progress-bar i{display:block;height:100%;background:var(--navy);border-radius:3px;}
+.progress-num{font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+ul.steps{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--paper-line);}
+li.step-row{display:flex;align-items:flex-start;border-bottom:1px solid var(--paper-line);}
+li.step-row:last-child{border-bottom:none;}
+.step-box{
+flex:none;width:44px;min-height:44px;border:none;background:transparent;
+display:flex;align-items:flex-start;justify-content:center;padding:12px 0 0;
+}
+.step-box.sq{
+width:19px;height:19px;border:1.5px solid #a89e80;border-radius:3px;
+display:flex;align-items:center;justify-content:center;
+color:var(--red);font-size:14px;font-weight:800;line-height:1;background:#fff;
+}
+.step-text{
+flex:1;min-width:0;border:none;background:transparent;text-align:left;
+font-size:15px;color:var(--ink-strong);line-height:1.5;
+padding:11px 8px 11px 0;min-height:44px;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.step-text.open{white-space:normal;overflow:visible;}
+li.step-row.is-done.step-text{color:var(--ink-soft);text-decoration:line-through;}
+.goal-actions{display:flex;gap:8px;margin-top:14px;}
+.goal-actions button{flex:1;}
+.editor{margin-top:12px;border-top:1px solid var(--paper-line);padding-top:12px;}
+.editor textarea{margin-bottom:8px;}
+.empty-msg{text-align:center;color:var(--ink-soft);font-size:15px;padding:22px 10px;line-height:1.7;}
+
+/* ---------- settings ---------- */
+.howto p{font-size:14px;line-height:1.75;margin:0 0 10px;color:var(--ink);}
+.howto p:last-child{margin-bottom:0;}
+.howto b{color:var(--ink-strong);}
+.warn{color:var(--red);font-weight:700;}
+
+/* ---------- tab bar ---------- */
+.tabbar{
+position:fixed;left:0;right:0;bottom:0;z-index:20;
+background:rgba(255,253,246,.97);
+border-top:1px solid var(--border);
+display:flex;
+padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+flex:1;background:transparent;border:none;
+font-size:13px;color:var(--ink-soft);
+padding:12px 2px 10px;min-height:52px;
+}
+.tabbar button.on{color:var(--navy);font-weight:800;}
+
+.toast{
+position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);
+background:var(--ink-strong);color:#fff;font-size:14px;
+padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="app-title">
+<div class="t1">100の目標</div>
+<div class="t2">日めくりカレンダー</div>
+</header>
+
+<!-- 日めくり -->
+<section id="view-daily">
+<div class="daynav">
+<button id="nav-prev" type="button">‹ 前の日</button>
+<span class="nav-label" id="nav-label"></span>
+<button id="nav-next" type="button">次の日 ›</button>
+</div>
+<div class="sheet-wrap">
+<div class="paper" style="margin-bottom:0;">
+<div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="paper-body" id="sheet-body"></div>
+</div>
+<div class="stamp hidden" id="stamp">達成</div>
+</div>
+</section>
+
+<!-- 目標を入れる -->
+<section id="view-input" class="hidden">
+<div class="card">
+<div class="seg" role="tablist">
+<button type="button" id="seg-auto" class="on">目標だけ入れる<br>（ステップは自動）</button>
+<button type="button" id="seg-manual">目標もステップも<br>自分で決める</button>
+<button type="button" id="seg-ai">ステップをAIに<br>考えてもらう</button>
+</div>
+
+<!-- 1: auto -->
+<div id="panel-auto">
+<label class="flabel" for="auto-goals">目標（1目標＝1行で書いてください）</label>
+<textarea id="auto-goals" rows="5" placeholder="本を50冊読む&#10;行ったことがない県に行く"></textarea>
+<p class="note">日々のステップは自動で生成されます。</p>
+<button class="btn-primary" id="auto-add" type="button">登録する</button>
+</div>
+
+<!-- 2: manual -->
+<div id="panel-manual" class="hidden">
+<label class="flabel" for="manual-goal">目標</label>
+<input type="text" id="manual-goal" placeholder="本を50冊読む">
+<label class="flabel">ステップ</label>
+<div class="step-inputs" id="manual-steps"></div>
+<div class="add-row">
+<button class="btn-quiet" id="manual-add-step" type="button">＋ ステップを追加</button>
+</div>
+<button class="btn-primary" id="manual-add" type="button">登録する</button>
+</div>
+
+<!-- 3: ai -->
+<div id="panel-ai" class="hidden">
+<label class="flabel" for="ai-goals">① 目標（1目標＝1行で書いてください）</label>
+<textarea id="ai-goals" rows="4" placeholder="本を50冊読む&#10;TOEIC900点を取る"></textarea>
+<label class="flabel">② プロンプトをコピーして、AIに貼ってください</label>
+<button class="btn-ghost" id="ai-copy" type="button" style="width:100%;">コピーする</button>
+<label class="flabel" for="ai-answer">③ AIの答えを貼る</label>
+<textarea id="ai-answer" rows="6" placeholder="AIの答えをここに貼ってください"></textarea>
+<button class="btn-primary" id="ai-add" type="button">読み取って登録する</button>
+</div>
+
+<div class="example">
+<div class="ex-label">例</div>
+<div class="ex-goal">目標：本を50冊読む</div>
+<div class="ex-arrow">↓</div>
+<div class="ex-step">ステップ：読みたい本を1冊選ぶ</div>
+</div>
+<p class="count-line" id="goal-count"></p>
+</div>
+</section>
+
+<!-- 一覧 -->
+<section id="view-list" class="hidden">
+<div class="filter-row">
+<button type="button" data-filter="all" class="on">すべて</button>
+<button type="button" data-filter="open">未達成</button>
+<button type="button" data-filter="done">達成</button>
+</div>
+<div id="list-container"></div>
+</section>
+
+<!-- 設定 -->
+<section id="view-settings" class="hidden">
+<div class="card">
+<h2>期間</h2>
+<div class="field">
+<label class="flabel" for="set-start">開始日</label>
+<input type="date" id="set-start">
+</div>
+<div class="field">
+<label class="flabel" for="set-end">終了日</label>
+<input type="date" id="set-end">
+</div>
+<button class="btn-primary" id="set-save" type="button">保存する</button>
+</div>
+
+<div class="card">
+<h2>バックアップ</h2>
+<p class="note" style="margin-top:0;">自分の目標とステップをテキストでコピーできます。</p>
+<button class="btn-ghost" id="backup-copy" type="button" style="width:100%;">目標をテキストでコピーする</button>
+<label class="flabel" for="restore-text">復元（バックアップのテキストを貼る）</label>
+<textarea id="restore-text" rows="5" placeholder="バックアップのテキストをここに貼ってください"></textarea>
+<button class="btn-primary" id="restore-btn" type="button">復元する</button>
+</div>
+
+<div class="card howto">
+<h2>使い方</h2>
+<p><b>ホーム画面に追加：</b>iPhoneはSafariの共有ボタンから「ホーム画面に追加」、AndroidはChromeのメニューから「ホーム画面に追加」を選んでください。</p>
+<p>アカウントは不要です。目標のデータは、このブラウザの中にだけ保存されます。</p>
+<p><span class="warn">注意：</span>ブラウザのデータを消すと、目標も一緒に消えてしまいます。大事な目標は、上のバックアップでテキストを控えておいてください。</p>
+</div>
+</section>
+</div>
+
+<nav class="tabbar">
+<button type="button" data-tab="daily">日めくり</button>
+<button type="button" data-tab="input">目標を入れる</button>
+<button type="button" data-tab="list">一覧</button>
+<button type="button" data-tab="settings">設定</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY = "goals100-himekuri-web-v1";
+var WEEK = ["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"];
+
+/* ---------------- state ---------------- */
+function uid(){ return "g" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);}
+function todayStr(){
+var d = new Date();
+return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function parseDate(s){ var p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]);}
+function fmtDate(s){
+var d = parseDate(s);
+return d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
+}
+function diffDays(a, b){ return Math.round((parseDate(a) - parseDate(b)) / 86400000);}
+function addDays(s, n){
+var d = parseDate(s); d.setDate(d.getDate()+n);
+return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+function sampleGoals(){
+return [
+{ id: uid()+"s1", title:"本を50冊読む", sample:true, achieved:false,
+steps:[{text:"読みたい本を1冊選ぶ",done:false},{text:"最初の10ページを読む",done:false},{text:"読み終わったら感想を1行書く",done:false}]},
+{ id: uid()+"s2", title:"行ったことがない県に行く", sample:true, achieved:false,
+steps:[{text:"行きたい県を1つ決める",done:false},{text:"行く日を決める",done:false},{text:"行き方を調べる",done:false}]},
+{ id: uid()+"s3", title:"朝の散歩を習慣にする", sample:true, achieved:false,
+steps:[{text:"歩くコースを決める",done:false},{text:"10分だけ歩いてみる",done:false},{text:"歩く曜日を決める",done:false}]}
+];
+}
+function defaultState(){
+return { goals: sampleGoals(), start:"2027-01-01", end:"2027-12-31", daily:{}};
+}
+function load(){
+try{
+var raw = localStorage.getItem(KEY);
+if(!raw) return defaultState();
+var s = JSON.parse(raw);
+if(!s ||!Array.isArray(s.goals)) return defaultState();
+if(!s.start) s.start = "2027-01-01";
+if(!s.end) s.end = "2027-12-31";
+if(!s.daily) s.daily = {};
+return s;
+}catch(e){ return defaultState();}
+}
+var state = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state));}catch(e){}}
+
+function ownGoals(){ return state.goals.filter(function(g){ return!g.sample;});}
+function findGoal(id){ for(var i=0;i<state.goals.length;i++){ if(state.goals[i].id===id) return state.goals[i];} return null;}
+
+/* ---------------- toast ---------------- */
+var toastTimer = null;
+function toast(msg){
+var t = document.getElementById("toast");
+t.textContent = msg; t.classList.add("show");
+clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ t.classList.remove("show");}, 2400);
+}
+function copyText(text, okMsg){
+function done(){ toast(okMsg);}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, function(){ fallback();});
+} else { fallback();}
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy"); done();}catch(e){ toast("コピーできませんでした");}
+document.body.removeChild(ta);
+}
+}
+
+/* ---------------- auto steps ---------------- */
+var CATS = [
+{ keys:["読","本","冊","小説","読書"], steps:["読みたい本を1冊選ぶ","目次をざっと眺める","1日10ページ読む","しおりを用意する","読んだ分をメモする","感想を1行書く","次の1冊を選ぶ","積んだ本を1冊片づける","図書館で1冊借りる","最後の1冊を読み切る"]},
+{ keys:["英語","TOEIC","英単語","語学","toeic"], steps:["目標スコアを書き出す","教材を1冊決める","単語を10個覚える","音声を10分聞く","過去問を1セット解く","間違いをノートにまとめる","シャドーイングを5分する","模試を受けてみる","弱い分野を1つ復習する","本番の日を申し込む"]},
+{ keys:["資格","試験","勉強","合格","検定"], steps:["試験日を調べる","教材を1冊決める","範囲をざっと眺める","1日1テーマ進める","問題を10問解く","間違いをまとめる","過去問を1回分解く","苦手な所を復習する","模試を受けてみる","当日の持ち物を揃える"]},
+{ keys:["貯金","貯める","投資","資産","家計","円貯","節約"], steps:["今の残高を確認する","毎月の目標額を決める","専用口座を用意する","固定費を1つ見直す","家計を1週間つける","先取りで移してみる","無駄な支出を1つ止める","進み具合を確認する","金額を少し増やす","使い道を書き出す"]},
+{ keys:["運動","走","ランニング","筋トレ","ダイエット","体重","歩","マラソン","泳"], steps:["やる種目を1つ決める","道具を1つ揃える","10分だけやってみる","やる曜日を決める","記録をつけ始める","時間を5分延ばす","一緒にやる人を探す","1か月続けてみる","目標を少し上げる","仕上げの日を決める"]},
+{ keys:["旅行","旅","県","国","行く","訪"], steps:["行き先の候補を出す","行き先を1つ決める","行く日を決める","行き方を調べる","予算をざっくり決める","泊まる所を探す","持ち物を書き出す","予約を1つ済ませる","現地でしたい事を決める","出発の準備をする"]},
+{ keys:["料理","レシピ","作る","弁当","ごはん"], steps:["作りたい物を1つ選ぶ","レシピを保存する","材料を買いに行く","下ごしらえだけする","1品作ってみる","味をメモしておく","別の材料で試す","人に食べてもらう","定番を3品に増やす","お気に入りを書き残す"]},
+{ keys:["仕事","転職","副業","昇進","起業"], steps:["理想の形を書き出す","必要な事を調べる","小さく1つ試す","詳しい人に聞く","週1回時間を作る","成果をメモしておく","次の一歩を決める","半分まで進める","人に見せてみる","最後まで仕上げる"]},
+{ keys:["早起き","睡眠","健康","習慣","片づけ","掃除","断捨離"], steps:["変えたい事を1つ決める","今日できる分を決める","時間を決めてみる","邪魔な物を1つ除く","1週間続けてみる","できた日を記録する","やり方を少し直す","誰かに宣言する","1か月続けてみる","ご褒美を用意する"]}
+];
+var GENERIC = ["最初の一歩を書き出す","必要なものを1つ用意する","今日できる分を決める","15分だけ取り組む","進み具合をメモする","次の一歩を決める","週1回ふり返る","半分まで進める","仕上げの日を決める","最後までやり切る"];
+
+function difficultyCount(title){
+var n = 5;
+var hard = ["TOEIC","toeic","資格","試験","合格","マラソン","フル","英語","検定","博士","起業","転職"];
+for(var i=0;i<hard.length;i++){ if(title.indexOf(hard[i])>=0) n += 2;}
+var nums = title.match(/\d+/g);
+if(nums){ for(var j=0;j<nums.length;j++){ var v = parseInt(nums[j],10); if(v>=100) n+=2; else if(v>=30) n+=1;}}
+if(/毎日|習慣|続ける/.test(title)) n += 1;
+if(/行く|見る|買う|食べる|会う/.test(title) && title.length <= 12) n -= 2;
+if(title.length >= 18) n += 1;
+return Math.max(3, Math.min(10, n));
+}
+function autoSteps(title){
+var pool = GENERIC;
+for(var i=0;i<CATS.length;i++){
+for(var j=0;j<CATS[i].keys.length;j++){
+if(title.indexOf(CATS[i].keys[j])>=0){ pool = CATS[i].steps; break;}
+}
+if(pool!== GENERIC) break;
+}
+var count = difficultyCount(title);
+var out = [];
+for(var k=0;k<count && k<pool.length;k++){ out.push({ text: pool[k], done:false});}
+var g = 0;
+while(out.length < count && g < GENERIC.length){
+if(!out.some(function(s){ return s.text === GENERIC[g];})) out.push({ text: GENERIC[g], done:false});
+g++;
+}
+return out;
+}
+
+/* ---------------- add goals ---------------- */
+function addGoals(newGoals){
+var own = ownGoals();
+if(own.length === 0 && state.goals.some(function(g){ return g.sample;})){
+state.goals = state.goals.filter(function(g){ return!g.sample;});
+state.daily = {};
+}
+var room = 100 - ownGoals().length;
+var added = 0;
+for(var i=0;i<newGoals.length;i++){
+if(added >= room) break;
+state.goals.push(newGoals[i]); added++;
+}
+save();
+return { added: added, overflow: newGoals.length - added};
+}
+function makeGoal(title, steps){
+return { id: uid(), title: title, sample:false, achieved:false, steps: steps};
+}
+
+/* ---------------- tabs ---------------- */
+var currentTab = "daily";
+function showTab(name){
+currentTab = name;
+["daily","input","list","settings"].forEach(function(t){
+document.getElementById("view-"+t).classList.toggle("hidden", t!== name);
+});
+document.querySelectorAll(".tabbar button").forEach(function(b){
+b.classList.toggle("on", b.getAttribute("data-tab") === name);
+});
+if(name === "daily") renderDaily();
+if(name === "list") renderList();
+if(name === "input") renderCount();
+if(name === "settings") renderSettings();
+window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabbar button").forEach(function(b){
+b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab"));});
+});
+
+/* ---------------- daily ---------------- */
+var viewDate = todayStr();
+function dailyRecord(dateStr){
+if(state.daily[dateStr]) return state.daily[dateStr];
+if(dateStr > todayStr()) return null;
+if(dateStr < state.start || dateStr > state.end) return null;
+var cand = ownGoals().filter(function(g){
+return!g.achieved && g.steps.some(function(s){ return!s.done;});
+});
+if(cand.length === 0) return null;
+var g = cand[Math.floor(Math.random() * cand.length)];
+var idx = -1;
+for(var i=0;i<g.steps.length;i++){ if(!g.steps[i].done){ idx = i; break;}}
+var rec = { goalId: g.id, stepIndex: idx, done:false};
+state.daily[dateStr] = rec; save();
+return rec;
+}
+function renderDaily(){
+var body = document.getElementById("sheet-body");
+var stamp = document.getElementById("stamp");
+stamp.classList.add("hidden");
+var today = todayStr();
+if(viewDate > today) viewDate = today;
+if(viewDate < state.start && today >= state.start) viewDate = state.start < today? state.start: viewDate;
+document.getElementById("nav-prev").disabled = (viewDate <= state.start);
+document.getElementById("nav-next").disabled = (viewDate >= today || viewDate >= state.end);
+document.getElementById("nav-label").textContent =
+viewDate === today? "今日": fmtDate(viewDate);
+
+/* before period */
+if(today < state.start){
+var left = diffDays(state.start, today);
+body.innerHTML =
+'<div class="sheet-msg"><span class="big">' + fmtDate(state.start) + 'から</span>' +
+'開始まであと' + left + '日</div>' +
+(ownGoals().length === 0? '<div class="sheet-msg" style="font-size:14px;">まずは「目標を入れる」から目標を登録してください。</div>': '');
+return;
+}
+/* after period */
+if(today > state.end){
+body.innerHTML = '<div class="sheet-msg"><span class="big">期間は終了しました</span>' +
+fmtDate(state.start) + ' 〜 ' + fmtDate(state.end) + '<br>設定から期間を変更できます。</div>';
+return;
+}
+/* viewed date outside period */
+if(viewDate < state.start){
+body.innerHTML = '<div class="sheet-msg">この日は期間の前です。<br>' + fmtDate(state.start) + 'から始まります。</div>';
+return;
+}
+if(viewDate > state.end){
+body.innerHTML = '<div class="sheet-msg">この日は期間の後です。</div>';
+return;
+}
+if(ownGoals().length === 0){
+body.innerHTML = '<div class="sheet-msg">目標がまだありません。<br>「目標を入れる」から登録してください。</div>';
+return;
+}
+var rec = dailyRecord(viewDate);
+var d = parseDate(viewDate);
+var wk = d.getDay();
+var wkCls = wk === 0? "sun": (wk === 6? "sat": "");
+var dateHtml =
+'<div class="date-row"><div class="date-num">' + d.getDate() + '</div>' +
+'<div class="date-side"><div class="date-month">' + (d.getMonth()+1) + '月</div>' +
+'<div class="date-week ' + wkCls + '">' + WEEK[wk] + '</div></div></div>';
+
+if(!rec){
+var allDone = ownGoals().every(function(g){ return g.achieved || g.steps.every(function(s){ return s.done;});});
+body.innerHTML = dateHtml + '<div class="sheet-msg">' +
+(allDone? 'すべての目標が達成済みです。お疲れさまでした。': '今日の1枚はありません。') + '</div>';
+return;
+}
+var goal = findGoal(rec.goalId);
+if(!goal){
+body.innerHTML = dateHtml + '<div class="sheet-msg">この日の目標は削除されています。</div>';
+return;
+}
+var step = goal.steps[rec.stepIndex];
+var stepDone = rec.done || (step && step.done);
+var html = dateHtml;
+html += '<div class="sheet-label">目標</div>';
+html += '<div class="sheet-goal">' + esc(goal.title) + '</div>';
+html += '<div class="divider"><span>↓</span></div>';
+html += '<div class="sheet-label">今日のステップ</div>';
+if(step){
+html += '<div class="sheet-step' + (stepDone? ' done-step': '') + '">' +
+(stepDone? '<span class="done-check">✓</span>': '') + esc(step.text) + '</div>';
+} else {
+html += '<div class="sheet-step">ステップはすべて終わっています</div>';
+}
+if(goal.achieved){
+stamp.classList.remove("hidden");
+html += '<div class="celebrate">達成おめでとうございます！</div>';
+} else if(stepDone){
+html += '<div class="finish-note">今日の分は終わりです</div>';
+if(goal.steps.every(function(s){ return s.done;})){
+html += '<div class="sheet-actions"><button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button></div>';
+}
+} else {
+html += '<div class="sheet-actions">' +
+'<button class="btn-done" id="btn-done" type="button">できた</button>' +
+'<button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button></div>';
+}
+body.innerHTML = html;
+
+var btnDone = document.getElementById("btn-done");
+if(btnDone){
+btnDone.addEventListener("click", function(){
+burst(btnDone);
+setTimeout(function(){
+if(step) step.done = true;
+rec.done = true; save();
+renderDaily();
+}, 180);
+});
+}
+var btnAch = document.getElementById("btn-achieve");
+if(btnAch){
+btnAch.addEventListener("click", function(){
+goal.achieved = true; save();
+renderDaily();
+toast("目標を達成にしました");
+});
+}
+}
+function burst(anchor){
+var wrap = document.querySelector(".sheet-actions");
+if(!wrap) return;
+var colors = ["#bf3b2e","#22406b","#d9a441"];
+for(var i=0;i<10;i++){
+var dot = document.createElement("span");
+dot.className = "burst-dot";
+var ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+var dist = 42 + Math.random() * 38;
+dot.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+dot.style.setProperty("--dy", Math.sin(ang) * dist - 14 + "px");
+dot.style.background = colors[i % colors.length];
+dot.style.left = "50%"; dot.style.top = "18px";
+wrap.appendChild(dot);
+(function(el){ setTimeout(function(){ el.remove();}, 750);})(dot);
+}
+}
+document.getElementById("nav-prev").addEventListener("click", function(){
+viewDate = addDays(viewDate, -1); renderDaily();
+});
+document.getElementById("nav-next").addEventListener("click", function(){
+viewDate = addDays(viewDate, 1); renderDaily();
+});
+
+function esc(s){
+return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------------- input ---------------- */
+function renderCount(){
+var n = ownGoals().length;
+document.getElementById("goal-count").textContent = "登録ずみ " + n + " / 100";
+}
+function setSeg(which){
+["auto","manual","ai"].forEach(function(k){
+document.getElementById("seg-"+k).classList.toggle("on", k === which);
+document.getElementById("panel-"+k).classList.toggle("hidden", k!== which);
+});
+}
+["auto","manual","ai"].forEach(function(k){
+document.getElementById("seg-"+k).addEventListener("click", function(){ setSeg(k);});
+});
+function linesOf(text){
+return text.split(/\r?\n/).map(function(s){ return s.trim();}).filter(function(s){ return s.length > 0;});
+}
+document.getElementById("auto-add").addEventListener("click", function(){
+var titles = linesOf(document.getElementById("auto-goals").value);
+if(titles.length === 0){ toast("目標を入力してください"); return;}
+var news = titles.map(function(t){ return makeGoal(t, autoSteps(t));});
+var r = addGoals(news);
+document.getElementById("auto-goals").value = "";
+renderCount();
+toast(r.added > 0? r.added + "件の目標を登録しました" + (r.overflow > 0? "（上限のため" + r.overflow + "件は入りませんでした）": ""): "目標は100件までです");
+if(r.added > 0) showTab("daily");
+});
+
+/* manual */
+var manualStepsEl = document.getElementById("manual-steps");
+function addManualStepInput(value){
+var ta = document.createElement("textarea");
+ta.rows = 1; ta.placeholder = "ステップ"; ta.className = "manual-step";
+if(value) ta.value = value;
+manualStepsEl.appendChild(ta);
+}
+addManualStepInput(); addManualStepInput(); addManualStepInput();
+document.getElementById("manual-add-step").addEventListener("click", function(){ addManualStepInput();});
+document.getElementById("manual-add").addEventListener("click", function(){
+var title = document.getElementById("manual-goal").value.trim();
+if(!title){ toast("目標を入力してください"); return;}
+var steps = [];
+manualStepsEl.querySelectorAll(".manual-step").forEach(function(ta){
+var v = ta.value.trim();
+if(v) steps.push({ text: v, done:false});
+});
+if(steps.length === 0){ toast("ステップを1つ以上入力してください"); return;}
+var r = addGoals([makeGoal(title, steps)]);
+if(r.added === 0){ toast("目標は100件までです"); return;}
+document.getElementById("manual-goal").value = "";
+manualStepsEl.innerHTML = "";
+addManualStepInput(); addManualStepInput(); addManualStepInput();
+renderCount();
+toast("目標を登録しました");
+showTab("daily");
+});
+
+/* ai */
+document.getElementById("ai-copy").addEventListener("click", function(){
+var titles = linesOf(document.getElementById("ai-goals").value);
+if(titles.length === 0){ toast("先に目標を入力してください"); return;}
+var prompt =
+"次の目標それぞれについて、今日からできる小さなステップを考えてください。\n" +
+"ステップは1つ＝1つの行動、短い文（目安20字前後）で、目標の難しさに合わせて3〜10個にしてください。\n\n" +
+"\n" + titles.join("\n") + "\n\n" +
+"\n" +
+"・全体を「▼ここから▼」で始め、「▲ここまで▲」で終わってください。\n" +
+"・目標は行頭に「■」を付けて書いてください。\n" +
+"・ステップは行頭に「・」を付けて、目標の下に書いてください。\n" +
+"・形式以外の文章は入れないでください。";
+copyText(prompt, "プロンプトをコピーしました");
+});
+function parseAIAnswer(text){
+var m = text.match(/▼ここから▼([\s\S]*?)▲ここまで▲/);
+var body = m? m[1]: text;
+var goals = []; var cur = null;
+body.split(/\r?\n/).forEach(function(raw){
+var line = raw.trim();
+if(!line) return;
+if(line.charAt(0) === "■"){
+cur = makeGoal(line.slice(1).trim(), []);
+if(cur.title) goals.push(cur); else cur = null;
+} else if(line.charAt(0) === "・" || line.charAt(0) === "･"){
+if(cur) cur.steps.push({ text: line.slice(1).trim(), done:false});
+}
+});
+return goals.filter(function(g){ return g.title && g.steps.length > 0;});
+}
+document.getElementById("ai-add").addEventListener("click", function(){
+var text = document.getElementById("ai-answer").value;
+if(!text.trim()){ toast("AIの答えを貼ってください"); return;}
+var goals = parseAIAnswer(text);
+if(goals.length === 0){ toast("読み取れませんでした。形式を確認してください"); return;}
+var r = addGoals(goals);
+document.getElementById("ai-answer").value = "";
+document.getElementById("ai-goals").value = "";
+renderCount();
+toast(r.added > 0? r.added + "件の目標を登録しました": "目標は100件までです");
+if(r.added > 0) showTab("daily");
+});
+
+/* ---------------- list ---------------- */
+var listFilter = "all";
+var expandedStep = null; /* "goalId:index" */
+var editingGoal = null;
+document.querySelectorAll(".filter-row button").forEach(function(b){
+b.addEventListener("click", function(){
+listFilter = b.getAttribute("data-filter");
+document.querySelectorAll(".filter-row button").forEach(function(x){
+x.classList.toggle("on", x === b);
+});
+renderList();
+});
+});
+function renderList(){
+var c = document.getElementById("list-container");
+var goals = state.goals.filter(function(g){
+if(listFilter === "open") return!g.achieved;
+if(listFilter === "done") return g.achieved;
+return true;
+});
+if(goals.length === 0){
+c.innerHTML = '<div class="card"><div class="empty-msg">表示する目標がありません。</div></div>';
+return;
+}
+c.innerHTML = "";
+goals.forEach(function(g){
+var doneN = g.steps.filter(function(s){ return s.done;}).length;
+var card = document.createElement("div");
+card.className = "card";
+var pct = g.steps.length? Math.round(doneN / g.steps.length * 100): 0;
+var html =
+'<div class="goal-head"><div class="goal-title">' + esc(g.title) + '</div>' +
+(g.sample? '<span class="badge-sample">サンプル</span>': '') +
+(g.achieved? '<span class="badge-done">達成</span>': '') + '</div>' +
+'<div class="progress-row"><div class="progress-bar"><i style="width:' + pct + '%"></i></div>' +
+'<span class="progress-num">' + doneN + '/' + g.steps.length + ' ステップ</span></div>' +
+'<ul class="steps">';
+g.steps.forEach(function(s, i){
+var key = g.id + ":" + i;
+html += '<li class="step-row' + (s.done? ' is-done': '') + '">' +
+'<button type="button" class="step-box" data-box="' + key + '" aria-label="ステップの達成を切り替え">' +
+'<span class="sq">' + (s.done? '✓': '') + '</span></button>' +
+'<button type="button" class="step-text' + (expandedStep === key? ' open': '') + '" data-text="' + key + '">' + esc(s.text) + '</button></li>';
+});
+html += '</ul>' +
+'<div class="goal-actions">' +
+'<button type="button" class="btn-ghost" data-act="toggle">' + (g.achieved? '達成を取り消す': '達成にする') + '</button>' +
+'<button type="button" class="btn-quiet" data-act="edit">ステップを編集</button></div>';
+if(editingGoal === g.id){
+html += '<div class="editor"><label class="flabel" style="margin-top:0;">ステップ（1行に1つ）</label>' +
+'<textarea data-editor rows="' + Math.max(3, g.steps.length) + '">' +
+esc(g.steps.map(function(s){ return s.text;}).join("\n")) + '</textarea>' +
+'<div style="display:flex;gap:8px;">' +
+'<button type="button" class="btn-primary" data-act="save-edit" style="margin-top:0;">保存する</button>' +
+'<button type="button" class="btn-quiet" data-act="del" style="color:var(--red);border-color:var(--red);">目標を削除</button>' +
+'</div></div>';
+}
+card.innerHTML = html;
+
+card.querySelectorAll("[data-box]").forEach(function(btn){
+btn.addEventListener("click", function(){
+var idx = +btn.getAttribute("data-box").split(":")[1];
+g.steps[idx].done =!g.steps[idx].done;
+save(); renderList();
+});
+});
+card.querySelectorAll("[data-text]").forEach(function(btn){
+btn.addEventListener("click", function(){
+var key = btn.getAttribute("data-text");
+expandedStep = (expandedStep === key)? null: key;
+renderList();
+});
+});
+card.querySelector('[data-act="toggle"]').addEventListener("click", function(){
+g.achieved =!g.achieved; save(); renderList();
+});
+card.querySelector('[data-act="edit"]').addEventListener("click", function(){
+editingGoal = (editingGoal === g.id)? null: g.id;
+renderList();
+});
+var saveBtn = card.querySelector('[data-act="save-edit"]');
+if(saveBtn){
+saveBtn.addEventListener("click", function(){
+var ta = card.querySelector("[data-editor]");
+var newTexts = linesOf(ta.value);
+if(newTexts.length === 0){ toast("ステップを1つ以上入れてください"); return;}
+var oldDone = {};
+g.steps.forEach(function(s){ oldDone[s.text] = s.done;});
+g.steps = newTexts.map(function(t){ return { text: t, done:!!oldDone[t]};});
+editingGoal = null; save(); renderList();
+toast("ステップを保存しました");
+});
+}
+var delBtn = card.querySelector('[data-act="del"]');
+if(delBtn){
+delBtn.addEventListener("click", function(){
+state.goals = state.goals.filter(function(x){ return x.id!== g.id;});
+editingGoal = null; save(); renderList();
+toast("目標を削除しました");
+});
+}
+c.appendChild(card);
+});
+}
+
+/* ---------------- settings ---------------- */
+function renderSettings(){
+document.getElementById("set-start").value = state.start;
+document.getElementById("set-end").value = state.end;
+}
+document.getElementById("set-save").addEventListener("click", function(){
+var s = document.getElementById("set-start").value;
+var e = document.getElementById("set-end").value;
+if(!s ||!e){ toast("開始日と終了日を入れてください"); return;}
+if(e < s){ toast("終了日は開始日より後にしてください"); return;}
+state.start = s; state.end = e; save();
+viewDate = todayStr();
+toast("期間を保存しました");
+});
+function backupText(){
+var lines = ["▼100の目標バックアップ▼", "開始日: " + state.start, "終了日: " + state.end, ""];
+ownGoals().forEach(function(g){
+lines.push("■" + g.title + (g.achieved? " [達成]": ""));
+g.steps.forEach(function(s){ lines.push("・" + s.text + (s.done? " [済]": ""));});
+lines.push("");
+});
+lines.push("▲ここまで▲");
+return lines.join("\n");
+}
+document.getElementById("backup-copy").addEventListener("click", function(){
+if(ownGoals().length === 0){ toast("コピーする目標がありません"); return;}
+copyText(backupText(), "バックアップをコピーしました");
+});
+document.getElementById("restore-btn").addEventListener("click", function(){
+var text = document.getElementById("restore-text").value;
+if(!text.trim()){ toast("バックアップのテキストを貼ってください"); return;}
+var startM = text.match(/開始日[:：]\s*(\d{4}-\d{2}-\d{2})/);
+var endM = text.match(/終了日[:：]\s*(\d{4}-\d{2}-\d{2})/);
+var goals = []; var cur = null;
+text.split(/\r?\n/).forEach(function(raw){
+var line = raw.trim();
+if(line.charAt(0) === "■"){
+var done = /\[達成\]/.test(line);
+cur = makeGoal(line.slice(1).replace(/\s*\[達成\]\s*$/, "").trim(), []);
+cur.achieved = done;
+if(cur.title) goals.push(cur); else cur = null;
+} else if(line.charAt(0) === "・" || line.charAt(0) === "･"){
+if(cur){
+var sd = /\[済\]/.test(line);
+cur.steps.push({ text: line.slice(1).replace(/\s*\[済\]\s*$/, "").trim(), done: sd});
+}
+}
+});
+goals = goals.filter(function(g){ return g.title && g.steps.length > 0;});
+if(goals.length === 0){ toast("読み取れませんでした"); return;}
+state.goals = state.goals.filter(function(g){ return g.sample;});
+state.daily = {};
+if(startM) state.start = startM[1];
+if(endM) state.end = endM[1];
+var r = addGoals(goals);
+document.getElementById("restore-text").value = "";
+viewDate = todayStr();
+toast(r.added + "件の目標を復元しました");
+showTab("list");
+});
+
+/* ---------------- init ---------------- */
+save();
+if(ownGoals().length === 0){ showTab("input");}
+else { showTab("daily");}
+})();
+</script>
+</body>
+</html>
