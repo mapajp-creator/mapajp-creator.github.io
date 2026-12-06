@@ -288,6 +288,10 @@ transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:cente
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .hidden{display:none!important;}
+.period-note{font-size:13px;color:var(--ink-soft);line-height:1.7;margin-top:14px;text-align:center;}
+.period-note.left{text-align:left;}
+.text-link{background:none;border:none;color:var(--navy);text-decoration:underline;font-size:inherit;padding:2px;min-height:0;font-weight:700;}
+.btn-swap{background:transparent;color:var(--ink);border:1px solid var(--field-border);border-radius:8px;font-size:14px;padding:10px;width:100%;}
 </style>
 </head>
 <body>
@@ -311,6 +315,7 @@ transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:cente
 </div>
 <div class="stamp hidden" id="stamp">達成</div>
 </div>
+<div class="period-note" id="daily-period"></div>
 </section>
 
 <!-- 目標を入れる -->
@@ -353,6 +358,7 @@ transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:cente
 <button class="btn-primary" id="ai-add" type="button">読み取って登録する</button>
 </div>
 
+<div class="period-note left" id="input-period"></div>
 <div class="example">
 <div class="ex-label">例</div>
 <div class="ex-goal">目標：本を50冊読む</div>
@@ -592,6 +598,7 @@ state.daily[dateStr] = rec; save();
 return rec;
 }
 function renderDaily(){
+renderPeriodNotes();
 var body = document.getElementById("sheet-body");
 var stamp = document.getElementById("stamp");
 stamp.classList.add("hidden");
@@ -673,8 +680,11 @@ if(goal.steps.every(function(s){ return s.done;})){
 html += '<div class="sheet-actions"><button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button></div>';
 }
 } else {
+var otherSteps = [];
+goal.steps.forEach(function(s, i){ if(!s.done && i !== rec.stepIndex) otherSteps.push(i);});
 html += '<div class="sheet-actions">' +
 '<button class="btn-done" id="btn-done" type="button">できた</button>' +
+(otherSteps.length > 0 ? '<button class="btn-swap" id="btn-swap" type="button">ステップを変える</button>' : '') +
 '<button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button></div>';
 }
 body.innerHTML = html;
@@ -688,6 +698,20 @@ if(step) step.done = true;
 rec.done = true; save();
 renderDaily();
 }, 180);
+});
+}
+var btnSwap = document.getElementById("btn-swap");
+if(btnSwap){
+btnSwap.addEventListener("click", function(){
+var others = [];
+goal.steps.forEach(function(s, i){ if(!s.done && i !== rec.stepIndex) others.push(i);});
+if(others.length === 0) return;
+var picked = others[Math.floor(Math.random() * others.length)];
+rec.stepIndex = picked;
+rec.done = false;
+save();
+renderDaily();
+toast("ステップを変えました");
 });
 }
 var btnAch = document.getElementById("btn-achieve");
@@ -726,9 +750,20 @@ viewDate = addDays(viewDate, 1); renderDaily();
 function esc(s){
 return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
+function renderPeriodNotes(){
+var html = '期間：' + fmtDate(state.start) + ' 〜 ' + fmtDate(state.end) + '<br>期間は<button type="button" class="text-link" data-goto-settings>設定</button>で変更できます';
+["daily-period","input-period"].forEach(function(id){
+var el = document.getElementById(id);
+if(!el) return;
+el.innerHTML = html;
+var b = el.querySelector("[data-goto-settings]");
+if(b) b.addEventListener("click", function(){ showTab("settings");});
+});
+}
 
 /* ---------------- input ---------------- */
 function renderCount(){
+renderPeriodNotes();
 var n = ownGoals().length;
 document.getElementById("goal-count").textContent = "登録ずみ " + n + " / 100";
 }
