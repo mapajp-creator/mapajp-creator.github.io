@@ -316,6 +316,7 @@ transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:cente
 .period-note.left{text-align:left;}
 .text-link{background:none;border:none;color:var(--navy);text-decoration:underline;font-size:inherit;padding:2px;min-height:0;font-weight:700;}
 .btn-swap{background:transparent;color:var(--ink);border:1px solid var(--field-border);border-radius:8px;font-size:14px;padding:10px;width:100%;}
+.btn-undo{background:transparent;color:var(--ink);border:1px solid var(--field-border);border-radius:8px;font-size:14px;padding:10px;width:100%;}
 </style>
 </head>
 <body>
@@ -607,18 +608,49 @@ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab"));});
 
 /* ---------------- daily ---------------- */
 var viewDate = todayStr();
-function dailyRecord(dateStr){
-if(state.daily[dateStr]) return state.daily[dateStr];
-if(dateStr > todayStr()) return null;
-if(dateStr < state.start || dateStr > state.end) return null;
-var cand = ownGoals().filter(function(g){
+function dailyCandidates(){
+return ownGoals().filter(function(g){
 return!g.achieved && g.steps.some(function(s){ return!s.done;});
 });
+}
+function firstUndoneIndex(g){
+for(var i=0;i<g.steps.length;i++){ if(!g.steps[i].done) return i;}
+return -1;
+}
+function repairDailyRecord(dateStr){
+var rec = state.daily[dateStr];
+if(!rec) return null;
+var goal = findGoal(rec.goalId);
+if(goal){
+if(typeof rec.stepIndex !== "number" || rec.stepIndex < 0 || rec.stepIndex >= goal.steps.length){
+var fix = firstUndoneIndex(goal);
+rec.stepIndex = fix >= 0? fix: 0;
+save();
+}
+return rec;
+}
+if(dateStr > todayStr() || dateStr < state.start || dateStr > state.end){
+delete state.daily[dateStr]; save();
+return null;
+}
+var cand = dailyCandidates();
+if(cand.length === 0){
+delete state.daily[dateStr]; save();
+return null;
+}
+var g = cand[Math.floor(Math.random() * cand.length)];
+var nrec = { goalId: g.id, stepIndex: firstUndoneIndex(g), done:false};
+state.daily[dateStr] = nrec; save();
+return nrec;
+}
+function dailyRecord(dateStr){
+if(state.daily[dateStr]) return repairDailyRecord(dateStr);
+if(dateStr > todayStr()) return null;
+if(dateStr < state.start || dateStr > state.end) return null;
+var cand = dailyCandidates();
 if(cand.length === 0) return null;
 var g = cand[Math.floor(Math.random() * cand.length)];
-var idx = -1;
-for(var i=0;i<g.steps.length;i++){ if(!g.steps[i].done){ idx = i; break;}}
-var rec = { goalId: g.id, stepIndex: idx, done:false};
+var rec = { goalId: g.id, stepIndex: firstUndoneIndex(g), done:false};
 state.daily[dateStr] = rec; save();
 return rec;
 }
@@ -701,9 +733,14 @@ stamp.classList.remove("hidden");
 html += '<div class="celebrate">達成おめでとうございます！</div>';
 } else if(stepDone){
 html += '<div class="finish-note">今日の分は終わりです</div>';
-if(goal.steps.every(function(s){ return s.done;})){
-html += '<div class="sheet-actions"><button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button></div>';
+html += '<div class="sheet-actions">';
+if(step){
+html += '<button class="btn-undo" id="btn-undo" type="button">できたを取り消す</button>';
 }
+if(goal.steps.every(function(s){ return s.done;})){
+html += '<button class="btn-achieve" id="btn-achieve" type="button">この目標を達成にする</button>';
+}
+html += '</div>';
 } else {
 var otherSteps = [];
 goal.steps.forEach(function(s, i){ if(!s.done && i !== rec.stepIndex) otherSteps.push(i);});
@@ -723,6 +760,15 @@ if(step) step.done = true;
 rec.done = true; save();
 renderDaily();
 }, 180);
+});
+}
+var btnUndo = document.getElementById("btn-undo");
+if(btnUndo){
+btnUndo.addEventListener("click", function(){
+if(step) step.done = false;
+rec.done = false; save();
+renderDaily();
+toast("できたを取り消しました");
 });
 }
 var btnSwap = document.getElementById("btn-swap");
@@ -984,7 +1030,12 @@ toast("ステップを保存しました");
 var delBtn = card.querySelector('[data-act="del"]');
 if(delBtn){
 delBtn.addEventListener("click", function(){
-state.goals = state.goals.filter(function(x){ return x.id!== g.id;});
+var deletedId = g.id;
+state.goals = state.goals.filter(function(x){ return x.id!== deletedId;});
+var t = todayStr();
+if(state.daily[t] && state.daily[t].goalId === deletedId){
+repairDailyRecord(t);
+}
 editingGoal = null; save(); renderList();
 toast("目標を削除しました");
 });
