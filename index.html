@@ -39,14 +39,25 @@ button{min-height:44px;cursor:pointer;}
 
 /* ---------- title ---------- */
 .app-title{text-align:center;margin:6px 0 18px;}
-.app-title.t1{
+.app-title .t1{
 font-family:var(--serif);
 font-size:34px;font-weight:600;color:var(--ink-strong);
 letter-spacing:.06em;line-height:1.25;
 }
-.app-title.t2{
+.app-title .t1 .num{color:var(--red);font-size:42px;}
+.app-title .t2{
 font-size:15px;color:var(--ink-soft);letter-spacing:.34em;
 margin-top:2px;text-indent:.34em;
+}
+.app-title .rule{
+width:120px;margin:12px auto 0;
+border-top:1px solid var(--paper-line);
+position:relative;height:0;
+}
+.app-title .rule::after{
+content:"";position:absolute;left:50%;top:-1.5px;
+transform:translateX(-50%);
+width:34px;border-top:3px solid var(--red);border-radius:2px;
 }
 
 /* ---------- paper ---------- */
@@ -297,8 +308,9 @@ transition:opacity.25s, transform.25s;z-index:50;max-width:88vw;text-align:cente
 <body>
 <div class="wrap">
 <header class="app-title">
-<div class="t1">100の目標</div>
+<div class="t1"><span class="num">100</span>の目標</div>
 <div class="t2">日めくりカレンダー</div>
+<div class="rule" aria-hidden="true"></div>
 </header>
 
 <!-- 日めくり -->
