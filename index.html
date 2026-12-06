@@ -724,7 +724,7 @@ var left = diffDays(state.start, today);
 body.innerHTML =
 '<div class="sheet-msg"><span class="big">' + fmtDate(state.start) + 'から</span>' +
 '開始まであと' + left + '日</div>' +
-(ownGoals().length === 0? '<div class="sheet-msg" style="font-size:14px;">まずは「目標を入れる」から目標を登録してください。</div>': '');
+(ownGoals().length === 0? '<div class="sheet-msg" style="font-size:14px;">・「目標を入れる」から目標を登録してください<br>・期間は設定から変更できます</div>': '');
 return;
 }
 /* after period */
